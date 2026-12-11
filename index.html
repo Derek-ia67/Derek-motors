@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Derek Motors: herramientas de ayuda para automóviles, diagnóstico orientativo y búsqueda de talleres y refacciones.">
+<title>DEREK MOTORS</title>
+<style>
+:root{--gold:#ffb52e;--bg:#0b1017;--panel:#151e29;--text:#f4f6f8;--muted:#b5c0cd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,Arial,sans-serif}
+header{padding:28px 16px;text-align:center;background:linear-gradient(140deg,#17283a,#263d52);border-bottom:3px solid var(--gold)}
+.logo{font-size:48px}h1{margin:4px 0;letter-spacing:2px;font-size:clamp(1.8rem,6vw,2.5rem)}header p{margin:8px 0;color:var(--muted)}
+main{max-width:760px;margin:22px auto;padding:0 14px}.card{background:var(--panel);border:1px solid #2b3949;border-radius:18px;padding:20px;margin:15px 0}
+h2{margin-top:0;color:var(--gold)}p{line-height:1.55}.muted{color:var(--muted);font-size:.9rem}
+label{display:block;margin:10px 0 5px;color:#dce4ed}select,input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #3a4b5e;background:#0e1620;color:white;font:inherit}
+button{width:100%;margin:8px 0;padding:13px;border:0;border-radius:11px;background:var(--gold);color:#171b20;font-weight:800;font-size:1rem;cursor:pointer}
+button.secondary{background:#33475c;color:#fff}button:hover{filter:brightness(1.08)}.output{margin-top:12px;padding:13px;border-radius:10px;background:#0d151f;white-space:pre-wrap;line-height:1.5}.output[hidden]{display:none}
+footer{text-align:center;padding:18px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<header><div class="logo" aria-hidden="true">🏁 🔧</div><h1>DEREK MOTORS</h1><p>Soluciones y orientación para tu automóvil</p></header>
+<main>
+<section class="card">
+<h2>🧰 Diagnóstico orientativo</h2><p>Selecciona el síntoma y consulta información general sobre posibles causas.</p>
+<label for="symptom">Síntoma</label><select id="symptom">
+<option value="start">El auto no enciende</option><option value="noise">Hace un ruido extraño</option><option value="overheat">Se calienta demasiado</option><option value="brakes">Los frenos se sienten diferentes</option><option value="dashboard">Luz de advertencia en el tablero</option><option value="power">Pierde potencia</option><option value="flat">Llanta ponchada</option>
+</select><button id="diagnose">Ver orientación</button><div id="diagnosis" class="output" hidden></div>
+<p class="muted">La información es orientativa, no un diagnóstico profesional. Ante una falla que comprometa la seguridad, detente de forma segura y solicita ayuda a un profesional.</p>
+</section>
+<section class="card">
+<h2>📍 Encontrar talleres y refacciones</h2><p>Busca negocios en Google Maps. Puedes escribir una ciudad o zona para precisar la búsqueda.</p>
+<label for="area">Ciudad o zona (opcional)</label><input id="area" placeholder="Ej. Huejotzingo, Puebla">
+<button id="workshops">Buscar talleres mecánicos</button><button class="secondary" id="parts">Buscar refaccionarias</button><button class="secondary" id="roadside">Buscar asistencia vial</button>
+</section>
+<section class="card">
+<h2>📝 Preparar solicitud de servicio</h2><label for="vehicle">Auto (opcional)</label><input id="vehicle" placeholder="Marca, modelo y año">
+<label for="details">¿Qué servicio necesitas?</label><textarea id="details" rows="3" placeholder="Describe el problema o servicio"></textarea>
+<button id="prepare">Preparar texto</button><div id="request" class="output" hidden></div><button id="copy" class="secondary" hidden>Copiar solicitud</button>
+</section>
+</main><footer>DEREK MOTORS · Sitio web independiente</footer>
+<script>
+const $=id=>document.getElementById(id);
+const advice={
+start:"Puede estar relacionado con la batería, conexiones eléctricas o sistema de arranque. Un mecánico puede revisar el sistema.",
+noise:"La causa depende del tipo de ruido y cuándo aparece. Si el ruido afecta la conducción, evita manejar y solicita revisión.",
+overheat:"Podría existir una falla en el sistema de enfriamiento. Detén el auto si la temperatura sube; nunca abras el depósito mientras esté caliente.",
+brakes:"Los frenos son un elemento crítico de seguridad. Evita conducir y solicita una revisión profesional cuanto antes.",
+dashboard:"Consulta el manual del vehículo para identificar el testigo. Si es una alerta roja o crítica, detente de forma segura y pide asistencia.",
+power:"La pérdida de potencia puede tener diversas causas mecánicas o electrónicas. Se recomienda un diagnóstico profesional.",
+flat:"Estaciona en un lugar seguro, lejos del tráfico, y pide asistencia. No intentes cambiar la llanta en una zona peligrosa."
+};
+$("diagnose").addEventListener("click",()=>{$("diagnosis").hidden=false;$("diagnosis").textContent=advice[$("symptom").value]});
+function mapSearch(term){let area=$("area").value.trim();let q=term+(area?" en "+area:" cerca de mí");window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q),"_blank","noopener")}
+$("workshops").addEventListener("click",()=>mapSearch("taller mecánico"));
+$("parts").addEventListener("click",()=>mapSearch("refaccionaria autopartes"));
+$("roadside").addEventListener("click",()=>mapSearch("asistencia vial auxilio automotriz"));
+$("prepare").addEventListener("click",()=>{let vehicle=$("vehicle").value.trim()||"No especificado";let details=$("details").value.trim();if(!details){$("request").hidden=false;$("request").textContent="Por favor, escribe qué servicio necesitas."; $("copy").hidden=true;return}let msg="Solicitud de servicio — DEREK MOTORS\nVehículo: "+vehicle+"\nNecesidad: "+details;$("request").hidden=false;$("request").textContent=msg;$("copy").hidden=false});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("request").textContent);$("copy").textContent="¡Copiado!";}catch(e){$("copy").textContent="No se pudo copiar automáticamente; selecciona el texto.";}})
+</script>
+</body></html>
